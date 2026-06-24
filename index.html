@@ -196,6 +196,100 @@
       margin: .5rem .8rem;
     }
 
+    /* ── 소메뉴 ── */
+    .nav-item { display: flex; flex-direction: column; }
+
+    .nav-item > a {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      text-decoration: none;
+      color: rgba(255,255,255,.7);
+      font-size: .92rem;
+      font-weight: 500;
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      transition: background .2s, color .2s, transform .15s;
+      cursor: pointer;
+    }
+    .nav-item > a:hover {
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      transform: translateX(3px);
+    }
+    .nav-item > a.active { background: var(--teal); color: #fff; }
+
+    .nav-arrow {
+      margin-left: auto;
+      font-size: .65rem;
+      color: rgba(255,255,255,.35);
+      transition: transform .25s ease;
+      flex-shrink: 0;
+    }
+    .nav-item.open > a .nav-arrow { transform: rotate(90deg); }
+
+    .subnav {
+      display: flex;
+      flex-direction: column;
+      gap: .1rem;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .3s ease, opacity .25s ease;
+      opacity: 0;
+      padding-left: 1rem;
+    }
+    .nav-item.open .subnav { max-height: 300px; opacity: 1; }
+
+    .subnav a {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      color: rgba(255,255,255,.5);
+      font-size: .82rem;
+      font-weight: 400;
+      padding: .5rem .9rem;
+      border-radius: 8px;
+      transition: background .15s, color .15s;
+    }
+    .subnav a::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--tech-color);
+      flex-shrink: 0;
+      opacity: .7;
+    }
+    .subnav a:hover { background: rgba(255,255,255,.06); color: #fff; }
+
+    /* 소메뉴 없는 일반 링크 */
+    .sidebar-nav-link {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      text-decoration: none;
+      color: rgba(255,255,255,.7);
+      font-size: .92rem;
+      font-weight: 500;
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .sidebar-nav-link:hover {
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      transform: translateX(3px);
+    }
+    .sidebar-nav-link.active { background: var(--teal); color: #fff; }
+    .sidebar-nav-link .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .sidebar-nav-link[data-subject="home"] .nav-dot { background: var(--home-color); }
+    .sidebar-nav-link[data-subject="train"] .nav-dot { background: var(--train-color); }
+
     .sidebar-footer {
       padding: 1.2rem 1.4rem;
       border-top: 1px solid rgba(255,255,255,.08);
@@ -408,17 +502,30 @@
   </div>
 
   <nav class="sidebar-nav">
-    <a href="#tech" data-subject="tech" class="active">
-      <span class="nav-icon">🔧</span>
-      기술
-      <span class="nav-dot"></span>
-    </a>
-    <a href="#home-section" data-subject="home">
+
+    <!-- 기술 (소메뉴 포함) -->
+    <div class="nav-item" id="navTech">
+      <a href="#tech" data-subject="tech" class="active" id="navTechLink">
+        <span class="nav-icon">🔧</span>
+        기술
+        <span class="nav-arrow">▶</span>
+      </a>
+      <div class="subnav">
+        <a href="#">제조</a>
+        <a href="#">건설</a>
+        <a href="#">생명</a>
+        <a href="#">수송</a>
+        <a href="#">통신</a>
+        <a href="#">에너지</a>
+      </div>
+    </div>
+
+    <a href="#home-section" data-subject="home" class="sidebar-nav-link">
       <span class="nav-icon">🏡</span>
       가정
       <span class="nav-dot"></span>
     </a>
-    <a href="#train" data-subject="train">
+    <a href="#train" data-subject="train" class="sidebar-nav-link">
       <span class="nav-icon">📚</span>
       연수
       <span class="nav-dot"></span>
@@ -426,10 +533,9 @@
 
     <hr class="sidebar-divider"/>
 
-    <a href="#notice" data-subject="">
+    <a href="#notice" class="sidebar-nav-link">
       <span class="nav-icon">📌</span>
       이용 안내
-      <span class="nav-dot" style="display:none"></span>
     </a>
   </nav>
 
@@ -559,17 +665,27 @@
   });
   closeBtn.addEventListener('click', closeSidebar);
   overlay.addEventListener('click', closeSidebar);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
 
-  // ESC 키로 닫기
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeSidebar();
+  // 기술 소메뉴 토글 (▶ 화살표 클릭 or 메뉴명 클릭)
+  const navTechItem = document.getElementById('navTech');
+  const navTechLink = document.getElementById('navTechLink');
+
+  navTechLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    navTechItem.classList.toggle('open');
   });
 
-  // 메뉴 클릭 시 활성화 + 사이드바 닫기
-  const navLinks = document.querySelectorAll('.sidebar-nav a');
-  navLinks.forEach(link => {
+  // 소메뉴 항목 클릭 시 닫기
+  document.querySelectorAll('.subnav a').forEach(link => {
+    link.addEventListener('click', () => closeSidebar());
+  });
+
+  // 일반 링크 클릭 시 활성화 + 닫기
+  document.querySelectorAll('.sidebar-nav-link').forEach(link => {
     link.addEventListener('click', () => {
-      navLinks.forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.sidebar-nav-link').forEach(l => l.classList.remove('active'));
+      navTechLink.classList.remove('active');
       link.classList.add('active');
       closeSidebar();
     });
