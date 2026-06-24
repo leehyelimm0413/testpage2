@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>학습 자료집 모음</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #1a2744;
+      --navy-md: #243358;
+      --teal:    #2a9d8f;
+      --teal-lt: #3bbfb0;
+      --ivory:   #f5f3ee;
+      --stone:   #e8e4dc;
+      --text:    #1a2744;
+      --muted:   #7a8099;
+
+      --tech-color:  #2a9d8f;
+      --home-color:  #e76f51;
+      --train-color: #457b9d;
+
+      --sidebar-w: 220px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      box-shadow: 0 2px 12px rgba(26,39,68,.25);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 30px; height: 30px;
+      background: var(--teal);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; font-weight: 900; color: #fff;
+    }
+    .logo-text {
+      font-size: .95rem; font-weight: 700; color: #fff; letter-spacing: .02em;
+    }
+
+    /* ── SIDEBAR TOGGLE BUTTON (header 우측) ── */
+    .sidebar-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: .5rem;
+      border-radius: 8px;
+      transition: background .2s;
+    }
+    .sidebar-toggle:hover { background: rgba(255,255,255,.1); }
+    .sidebar-toggle span {
+      display: block;
+      width: 22px; height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: transform .3s ease, opacity .3s ease;
+      transform-origin: center;
+    }
+    /* X 모양 애니메이션 */
+    .sidebar-open .sidebar-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .sidebar-open .sidebar-toggle span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .sidebar-open .sidebar-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── RIGHT SIDEBAR ── */
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,18,40,.45);
+      z-index: 299;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .sidebar-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--navy);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform .35s cubic-bezier(.4,0,.2,1);
+      box-shadow: 4px 0 24px rgba(10,18,40,.35);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .sidebar-head {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.4rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      flex-shrink: 0;
+    }
+    .sidebar-head span {
+      font-size: .78rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: rgba(255,255,255,.4);
+    }
+    .sidebar-close {
+      background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,.5);
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: .3rem .4rem;
+      border-radius: 6px;
+      transition: background .2s, color .2s;
+    }
+    .sidebar-close:hover { background: rgba(255,255,255,.08); color: #fff; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 1.2rem .8rem;
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      overflow-y: auto;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      text-decoration: none;
+      color: rgba(255,255,255,.7);
+      font-size: .92rem;
+      font-weight: 500;
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .sidebar-nav a:hover {
+      background: rgba(255,255,255,.07);
+      color: #fff;
+      transform: translateX(3px);
+    }
+    .sidebar-nav a.active {
+      background: var(--teal);
+      color: #fff;
+    }
+    .sidebar-nav .nav-icon {
+      font-size: 1.1rem;
+      width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .sidebar-nav .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .sidebar-nav a[data-subject="tech"]  .nav-dot { background: var(--tech-color); }
+    .sidebar-nav a[data-subject="home"]  .nav-dot { background: var(--home-color); }
+    .sidebar-nav a[data-subject="train"] .nav-dot { background: var(--train-color); }
+    .sidebar-nav a.active .nav-dot { background: rgba(255,255,255,.6); }
+
+    .sidebar-divider {
+      border: none; border-top: 1px solid rgba(255,255,255,.07);
+      margin: .5rem .8rem;
+    }
+
+    .sidebar-footer {
+      padding: 1.2rem 1.4rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+      font-size: .72rem;
+      color: rgba(255,255,255,.25);
+      line-height: 1.6;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--navy);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 30% 60%, rgba(42,157,143,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 75% 30%, rgba(69,123,157,.15) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(42,157,143,.25);
+      color: var(--teal-lt);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .35rem 1rem;
+      border-radius: 20px;
+      margin-bottom: 1.4rem;
+      border: 1px solid rgba(42,157,143,.35);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -.02em;
+      margin-bottom: 1rem;
+    }
+    .hero h1 span { color: var(--teal-lt); }
+    .hero p {
+      font-size: 1rem;
+      color: rgba(255,255,255,.6);
+      font-weight: 300;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* ── SECTION ── */
+    .section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+    .section-label {
+      display: flex; align-items: center; gap: .7rem;
+      margin-bottom: 2.5rem;
+    }
+    .section-label span {
+      font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .section-label::before {
+      content: ''; display: block;
+      width: 28px; height: 2px; background: var(--teal); border-radius: 2px;
+    }
+
+    /* ── CARDS ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(26,39,68,.07), 0 4px 16px rgba(26,39,68,.06);
+      transition: transform .25s ease, box-shadow .25s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: flex; flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 32px rgba(26,39,68,.13);
+    }
+
+    .card-header { padding: 2rem 1.8rem 1.4rem; position: relative; }
+    .card[data-subject="tech"]  .card-header { background: linear-gradient(135deg, #e6f7f5 0%, #d0f0ec 100%); }
+    .card[data-subject="home"]  .card-header { background: linear-gradient(135deg, #fdf1ee 0%, #fbe0d8 100%); }
+    .card[data-subject="train"] .card-header { background: linear-gradient(135deg, #eaf2f8 0%, #d6e9f5 100%); }
+
+    .card-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    .card[data-subject="tech"]  .card-icon { background: var(--tech-color); }
+    .card[data-subject="home"]  .card-icon { background: var(--home-color); }
+    .card[data-subject="train"] .card-icon { background: var(--train-color); }
+
+    .card-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: .35rem; }
+    .card-subtitle { font-size: .82rem; color: var(--muted); font-weight: 400; }
+
+    .card-body { padding: 1.5rem 1.8rem; flex: 1; display: flex; flex-direction: column; }
+
+    .resource-list { list-style: none; flex: 1; }
+    .resource-list li {
+      display: flex; align-items: center; gap: .7rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--stone);
+      font-size: .88rem; font-weight: 400; color: var(--text);
+    }
+    .resource-list li:last-child { border-bottom: none; }
+    .resource-list li::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .card[data-subject="tech"]  .resource-list li::before { background: var(--tech-color); }
+    .card[data-subject="home"]  .resource-list li::before { background: var(--home-color); }
+    .card[data-subject="train"] .resource-list li::before { background: var(--train-color); }
+    .resource-list .placeholder { color: var(--muted); font-style: italic; font-size: .82rem; }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.8rem;
+      border-top: 1px solid var(--stone);
+      font-size: .8rem; color: var(--muted);
+    }
+    .badge {
+      font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+      padding: .25rem .65rem; border-radius: 20px;
+    }
+    .card[data-subject="tech"]  .badge { background: rgba(42,157,143,.12);  color: var(--tech-color); }
+    .card[data-subject="home"]  .badge { background: rgba(231,111,81,.12);   color: var(--home-color); }
+    .card[data-subject="train"] .badge { background: rgba(69,123,157,.12);   color: var(--train-color); }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--stone); margin: 0 2rem; }
+
+    /* ── NOTICE ── */
+    .notice-section { padding: 3rem 2rem 4rem; max-width: 1100px; margin: 0 auto; }
+    .notice-box {
+      background: var(--navy);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      color: #fff;
+      display: flex; align-items: flex-start; gap: 1.4rem;
+    }
+    .notice-icon { font-size: 1.8rem; flex-shrink: 0; margin-top: .1rem; }
+    .notice-box h3 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; color: var(--teal-lt); }
+    .notice-box p { font-size: .85rem; color: rgba(255,255,255,.6); line-height: 1.7; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy-md);
+      color: rgba(255,255,255,.4);
+      text-align: center;
+      padding: 1.8rem;
+      font-size: .78rem;
+      font-weight: 300;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .hero { padding: 3.5rem 1.2rem 3rem; }
+      .section, .notice-section { padding: 2.5rem 1.2rem; }
+      .cards { grid-template-columns: 1fr; }
+      .notice-box { flex-direction: column; gap: .8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .sidebar, .sidebar-overlay { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="appHeader">
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="메뉴 열기">
+    <span></span><span></span><span></span>
+  </button>
+  <a class="logo" href="#">
+    <div class="logo-mark">자</div>
+    <span class="logo-text">학습 자료집 모음</span>
+  </a>
+</header>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- RIGHT SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <span>메뉴</span>
+    <button class="sidebar-close" id="sidebarClose" aria-label="메뉴 닫기">✕</button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#tech" data-subject="tech" class="active">
+      <span class="nav-icon">🔧</span>
+      기술
+      <span class="nav-dot"></span>
+    </a>
+    <a href="#home-section" data-subject="home">
+      <span class="nav-icon">🏡</span>
+      가정
+      <span class="nav-dot"></span>
+    </a>
+    <a href="#train" data-subject="train">
+      <span class="nav-icon">📚</span>
+      연수
+      <span class="nav-dot"></span>
+    </a>
+
+    <hr class="sidebar-divider"/>
+
+    <a href="#notice" data-subject="">
+      <span class="nav-icon">📌</span>
+      이용 안내
+      <span class="nav-dot" style="display:none"></span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    여주중학교<br/>학습 자료 아카이브
+  </div>
+</aside>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">여주중학교 · 학습 자료 아카이브</div>
+  <h1>수업과 연수를<br/><span>한 곳에서</span></h1>
+  <p>기술·가정 교과 자료와 교사 연수 자료를 체계적으로 모아두는 개인 자료실입니다.</p>
+</div>
+
+<!-- MAIN -->
+<main>
+  <section class="section">
+    <div class="section-label"><span>자료 분류</span></div>
+    <div class="cards">
+
+      <a class="card" data-subject="tech" id="tech" href="#">
+        <div class="card-header">
+          <div class="card-icon">🔧</div>
+          <div class="card-title">기술</div>
+          <div class="card-subtitle">Technology Education</div>
+        </div>
+        <div class="card-body">
+          <ul class="resource-list">
+            <li>제조 기술과 자동화 단원 자료</li>
+            <li>정보통신 기술 수업 활동지</li>
+            <li>발명·특허 교육 자료</li>
+            <li>기술 영역 성취기준 정리</li>
+            <li class="placeholder">+ 자료 추가 예정</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span>기술·가정 1·2학년</span>
+          <span class="badge">기술 교과</span>
+        </div>
+      </a>
+
+      <a class="card" data-subject="home" id="home-section" href="#">
+        <div class="card-header">
+          <div class="card-icon">🏡</div>
+          <div class="card-title">가정</div>
+          <div class="card-subtitle">Home Economics Education</div>
+        </div>
+        <div class="card-body">
+          <ul class="resource-list">
+            <li>식생활과 건강 단원 자료</li>
+            <li>의생활·주생활 수업 활동지</li>
+            <li>가족 관계와 발달 자료</li>
+            <li>소비 생활 및 자원 관리</li>
+            <li class="placeholder">+ 자료 추가 예정</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span>기술·가정 1·2학년</span>
+          <span class="badge">가정 교과</span>
+        </div>
+      </a>
+
+      <a class="card" data-subject="train" id="train" href="#">
+        <div class="card-header">
+          <div class="card-icon">📚</div>
+          <div class="card-title">연수</div>
+          <div class="card-subtitle">Teacher Training</div>
+        </div>
+        <div class="card-body">
+          <ul class="resource-list">
+            <li>교원 직무연수 자료 모음</li>
+            <li>생활기록부 기재 요령 정리</li>
+            <li>AI·디지털 교육 연수 정리</li>
+            <li>교육과정 재구성 사례</li>
+            <li class="placeholder">+ 자료 추가 예정</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span>교원 역량 개발</span>
+          <span class="badge">연수 자료</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="divider"/>
+
+  <div class="notice-section" id="notice">
+    <div class="notice-box">
+      <div class="notice-icon">📌</div>
+      <div>
+        <h3>자료실 이용 안내</h3>
+        <p>이 페이지는 개인 학습 자료 아카이브입니다. 각 메뉴 카드를 클릭하면 해당 자료 목록으로 이동합니다. 자료 링크는 순차적으로 추가될 예정입니다.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  &copy; 2025 · 여주중학교 학습 자료집 모음 · 개인 페이지
+</footer>
+
+<script>
+  const header   = document.getElementById('appHeader');
+  const toggle   = document.getElementById('sidebarToggle');
+  const sidebar  = document.getElementById('sidebar');
+  const overlay  = document.getElementById('sidebarOverlay');
+  const closeBtn = document.getElementById('sidebarClose');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+    header.classList.add('sidebar-open');
+    toggle.setAttribute('aria-label', '메뉴 닫기');
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('visible');
+    header.classList.remove('sidebar-open');
+    toggle.setAttribute('aria-label', '메뉴 열기');
+  }
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+  closeBtn.addEventListener('click', closeSidebar);
+  overlay.addEventListener('click', closeSidebar);
+
+  // ESC 키로 닫기
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeSidebar();
+  });
+
+  // 메뉴 클릭 시 활성화 + 사이드바 닫기
+  const navLinks = document.querySelectorAll('.sidebar-nav a');
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      closeSidebar();
+    });
+  });
+</script>
+</body>
+</html>
